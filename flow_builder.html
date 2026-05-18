@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Flow Builder - OCR H446 Revision</title>
+<link rel="stylesheet" href="flow_builder.css">
+</head>
+
+<body>
+
+<div class="tab">
+<button onclick="location.href='index.html'">Revision Home</button>
+<button class="active">Flow Builder</button>
+</div>
+
+<main>
+<header class="hero">
+<h1>Flow Builder</h1>
+<p>Drag stages into the workspace, then click two stages to connect them with arrows.</p>
+</header>
+
+<section class="controls card">
+<div>
+<label for="modeSelect"><b>Mode</b></label>
+<select id="modeSelect" onchange="setMode()">
+<option value="question">Question Mode</option>
+<option value="free">Free Build Mode</option>
+<option value="example">Example Mode</option>
+<option value="challenge">Challenge Mode</option>
+</select>
+</div>
+
+<div id="questionControls">
+<label for="questionSelect"><b>Methodology</b></label>
+<select id="questionSelect" onchange="loadQuestion()">
+<option value="waterfall">Waterfall</option>
+<option value="agile">Agile</option>
+<option value="spiral">Spiral</option>
+<option value="rad">RAD</option>
+</select>
+</div>
+
+<div id="challengeControls" style="display:none;">
+<label for="difficultySelect"><b>Difficulty</b></label>
+<select id="difficultySelect" onchange="startChallenge()">
+<option value="normal">Normal</option>
+<option value="hard">Hard</option>
+</select>
+</div>
+
+<div class="button-row">
+<button id="checkBtn" onclick="checkAnswer()">Check</button>
+<button onclick="resetBoard()">Reset</button>
+<button onclick="clearConnections()">Clear Connections</button>
+<button id="newChallengeBtn" onclick="startChallenge()" style="display:none;">New Challenge</button>
+<button onclick="exportScoreSheet()">Export PNG Score Sheet</button>
+</div>
+</section>
+
+<section id="statsPanel" class="card stats-panel" style="display:none;">
+<div><b>Score:</b> <span id="scoreValue">0</span></div>
+<div><b>Accuracy:</b> <span id="accuracyValue">0%</span></div>
+<div><b>Timer:</b> <span id="timerValue">0:00</span></div>
+<div><b>Challenge time:</b> <span id="challengeTimeValue">0:00</span></div>
+<div><b>Page time:</b> <span id="pageTimeValue">0:00</span></div>
+</section>
+
+<section class="card instructions">
+<h2 id="taskTitle">Question Mode: Build Waterfall</h2>
+<p id="taskText">Place the stages into the correct framework and connect them in order.</p>
+</section>
+
+<section class="builder-layout">
+<div class="card stage-bank">
+<h2 id="bankTitle">Stage Bank</h2>
+<p id="bankHelp" class="small">Drag these into the workspace.</p>
+<div id="bank" class="bank"></div>
+</div>
+
+<div class="card workspace-card">
+<h2>Workspace</h2>
+<p class="small">Drag stages here. Click one stage, then another, to draw an arrow. Click an arrow to remove it.</p>
+<div id="workspace" class="workspace" ondragover="allowDrop(event)" ondrop="dropOnWorkspace(event)">
+<svg id="connectionsSvg"></svg>
+</div>
+</div>
+</section>
+
+<section id="factsStage" class="card facts-stage" style="display:none;">
+<h2>Stage 2: Sort the positives and negatives</h2>
+<p id="factsInstruction">Drag each point into the correct box.</p>
+
+<div class="facts-layout">
+<div>
+<h3>Point Bank</h3>
+<div id="factBank" class="fact-bank"></div>
+</div>
+
+<div class="fact-drop-zone positive-zone" data-zone="positive" ondragover="allowDrop(event)" ondrop="dropFact(event)">
+<h3>Advantages</h3>
+<div id="positiveBox" class="fact-box"></div>
+</div>
+
+<div class="fact-drop-zone negative-zone" data-zone="negative" ondragover="allowDrop(event)" ondrop="dropFact(event)">
+<h3>Disadvantages</h3>
+<div id="negativeBox" class="fact-box"></div>
+</div>
+
+<div id="binZoneWrapper" class="fact-drop-zone bin-zone" data-zone="bin" ondragover="allowDrop(event)" ondrop="dropFact(event)" style="display:none;">
+<h3>Bin / irrelevant</h3>
+<div id="binBox" class="fact-box"></div>
+</div>
+</div>
+
+<div class="button-row">
+<button onclick="submitFacts()">Submit positives/negatives</button>
+</div>
+</section>
+
+<section id="exampleDetails" class="card example-details" style="display:none;">
+<h2 id="exampleDetailsTitle">Example details</h2>
+<div class="details-grid">
+<div>
+<h3>Advantages</h3>
+<ul id="exampleAdvantages"></ul>
+</div>
+<div>
+<h3>Disadvantages</h3>
+<ul id="exampleDisadvantages"></ul>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>Feedback</h2>
+<div id="feedback" class="feedback">Build a flow, then click Check.</div>
+</section>
+</main>
+
+<script>
+const methods = {
+  waterfall: {
+    name: "Waterfall",
+    type: "linear",
+    stages: ["Analysis", "Design", "Implementation", "Testing", "Maintenance"],
+    edges: [
+      ["Analysis", "Design"],
+      ["Design", "Implementation"],
+      ["Implementation", "Testing"],
+      ["Testing", "Maintenance"]
+    ],
+    description: "A linear sequence where each phase is completed before the next begins.",
+    start: "Analysis",
+    advantages: [
+      "Clear structure makes it easy to manage.",
+      "Strong documentation at every stage.",
+      "Well suited for large teams with defined roles."
+    ],
+    disadvantages: [
+      "Very inflexible to requirement changes.",
+      "Changes require revisiting earlier stages.",
+      "Time and cost can increase significantly."
+    ]
+  },
+  agile: {
+    name: "Agile",
+    type: "cycle",
+    stages: ["Plan sprint", "Develop features", "Test", "Gather feedback", "Adapt backlog"],
+    edges: [
+      ["Plan sprint", "Develop features"],
+      ["Develop features", "Test"],
+      ["Test", "Gather feedback"],
+      ["Gather feedback", "Adapt backlog"],
+      ["Adapt backlog", "Plan sprint"]
+    ],
+    description: "An iterative cycle using feedback to adapt future development.",
+    start: "Plan sprint",
+    advantages: [
+      "Highly flexible to changing requirements.",
+      "Frequent feedback improves usability.",
+      "Working software is delivered quickly."
+    ],
+    disadvantages: [
+      "Poor documentation compared with Waterfall.",
+      "Requires constant communication.",
+      "Difficult to manage with very large teams."
+    ]
+  },
+  spiral: {
+    name: "Spiral",
+    type: "cycle",
+    stages: ["Determine objectives", "Analyse risks", "Develop/test prototype", "Evaluate", "Plan next iteration"],
+    edges: [
+      ["Determine objectives", "Analyse risks"],
+      ["Analyse risks", "Develop/test prototype"],
+      ["Develop/test prototype", "Evaluate"],
+      ["Evaluate", "Plan next iteration"],
+      ["Plan next iteration", "Determine objectives"]
+    ],
+    description: "A risk-driven cycle where each loop includes risk analysis and evaluation.",
+    start: "Analyse risks",
+    advantages: [
+      "Risk is identified early.",
+      "Continuous evaluation improves quality.",
+      "Flexible to change."
+    ],
+    disadvantages: [
+      "Very expensive due to risk analysis.",
+      "Complex to manage.",
+      "Requires expertise to assess risks properly."
+    ]
+  },
+  rad: {
+    name: "RAD",
+    type: "cycle",
+    stages: ["Requirements planning", "Build prototype", "User feedback", "Refine prototype", "Final implementation"],
+    edges: [
+      ["Requirements planning", "Build prototype"],
+      ["Build prototype", "User feedback"],
+      ["User feedback", "Refine prototype"],
+      ["Refine prototype", "Build prototype"],
+      ["Refine prototype", "Final implementation"]
+    ],
+    description: "A prototype-based model using feedback and refinement before final implementation.",
+    start: "Requirements planning",
+    advantages: [
+      "Fast development time.",
+      "High usability due to feedback.",
+      "Flexible requirements."
+    ],
+    disadvantages: [
+      "Poor documentation.",
+      "May produce inefficient code.",
+      "Quality can suffer if rushed."
+    ]
+  }
+};
+
+const irrelevantStages = [
+  "Pair programming",
+  "User stories",
+  "Big bang release",
+  "No testing",
+  "Hardware installation",
+  "Permanent maintenance only",
+  "Random coding"
+];
+
+const irrelevantFacts = [
+  "Requires no communication at all.",
+  "Always removes the need for testing.",
+  "Only works when there are no users.",
+  "Guarantees zero bugs.",
+  "Makes all software free to build.",
+  "Does not need any planning."
+];
+
+const allStages = [...new Set(Object.values(methods).flatMap(m => m.stages))];
+
+let selectedStage = null;
+let connections = [];
+let currentStages = [];
+let draggedId = null;
+let currentChallenge = null;
+let timerInterval = null;
+let pageInterval = null;
+let challengeSecondTicker = null;
+
+const STORAGE_KEY = "ocrFlowBuilderChallengeStatsV15";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+let stats = loadStats();
+
+function defaultStats() {
+  return {
+    createdAt: Date.now(),
+    score: 0,
+    correctAttempts: 0,
+    totalAttempts: 0,
+    totalChallengeSeconds: 0,
+    totalPageSeconds: 0,
+    challengesCompleted: 0
+  };
+}
+
+function loadStats() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultStats();
+    const parsed = JSON.parse(raw);
+    if (!parsed.createdAt || Date.now() - parsed.createdAt > DAY_MS) {
+      localStorage.removeItem(STORAGE_KEY);
+      return defaultStats();
+    }
+    return { ...defaultStats(), ...parsed };
+  } catch {
+    return defaultStats();
+  }
+}
+
+function saveStats() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+  updateStatsPanel();
+}
+
+function formatTime(seconds) {
+  seconds = Math.max(0, Math.floor(seconds));
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function updateStatsPanel() {
+  document.getElementById("scoreValue").innerText = stats.score;
+  const acc = stats.totalAttempts === 0 ? 0 : Math.round((stats.correctAttempts / stats.totalAttempts) * 100);
+  document.getElementById("accuracyValue").innerText = acc + "%";
+  document.getElementById("challengeTimeValue").innerText = formatTime(stats.totalChallengeSeconds);
+  document.getElementById("pageTimeValue").innerText = formatTime(stats.totalPageSeconds);
+
+  if (currentChallenge) {
+    document.getElementById("timerValue").innerText = formatTime(currentChallenge.remainingTime);
+  } else {
+    document.getElementById("timerValue").innerText = "0:00";
+  }
+}
+
+pageInterval = setInterval(() => {
+  stats.totalPageSeconds++;
+  saveStats();
+}, 1000);
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function setMode() {
+  const mode = document.getElementById("modeSelect").value;
+  document.getElementById("questionControls").style.display = (mode === "question" || mode === "example") ? "block" : "none";
+  document.getElementById("challengeControls").style.display = mode === "challenge" ? "block" : "none";
+  document.getElementById("newChallengeBtn").style.display = mode === "challenge" ? "inline-block" : "none";
+  document.getElementById("checkBtn").innerText = mode === "challenge" ? "Submit build" : "Check";
+  document.getElementById("statsPanel").style.display = mode === "challenge" ? "grid" : "none";
+
+  stopTimer();
+  currentChallenge = null;
+
+  if (mode === "challenge") {
+    startChallenge();
+  } else {
+    resetBoard();
+  }
+}
+
+function loadQuestion() {
+  resetBoard();
+}
+
+function resetBoard() {
+  selectedStage = null;
+  connections = [];
+  document.getElementById("workspace").querySelectorAll(".stage, .start-label").forEach(el => el.remove());
+  document.getElementById("feedback").innerHTML = "Build a flow, then click Check.";
+  const details = document.getElementById("exampleDetails");
+  if (details) details.style.display = "none";
+  document.getElementById("factsStage").style.display = "none";
+  drawConnections();
+
+  const mode = document.getElementById("modeSelect").value;
+  const bank = document.getElementById("bank");
+  const bankTitle = document.getElementById("bankTitle");
+  const bankHelp = document.getElementById("bankHelp");
+  bank.innerHTML = "";
+
+  if (mode === "question") {
+    bankTitle.innerText = "Stage Bank";
+    bankHelp.innerText = "Drag these into the workspace.";
+    const methodKey = document.getElementById("questionSelect").value;
+    const method = methods[methodKey];
+    currentStages = shuffle(method.stages);
+    document.getElementById("taskTitle").innerText = `Question Mode: Build ${method.name}`;
+    document.getElementById("taskText").innerText = `Place and connect the stages to build the ${method.name} model.`;
+    currentStages.forEach(stage => bank.appendChild(createStage(stage)));
+  } else if (mode === "example") {
+    bankTitle.innerText = "Example Notes";
+    bankHelp.innerText = "The completed framework is shown in the workspace.";
+    const methodKey = document.getElementById("questionSelect").value;
+    const method = methods[methodKey];
+    currentStages = method.stages;
+    document.getElementById("taskTitle").innerText = `Example Mode: ${method.name}`;
+    document.getElementById("taskText").innerText = methodKey === "spiral"
+      ? "Study this completed Spiral framework. Notice how the Analyse risks node is central and the other stages spiral around it."
+      : `Study this completed ${method.name} framework. Notice the START label showing where the sequence or cycle begins.`;
+    document.getElementById("feedback").innerHTML = `<span class="correct">Example shown: ${method.name}</span><br>${method.description}`;
+    buildExample(methodKey);
+  } else if (mode === "free") {
+    bankTitle.innerText = "Stage Bank";
+    bankHelp.innerText = "Drag these into the workspace.";
+    currentStages = shuffle(allStages);
+    document.getElementById("taskTitle").innerText = "Free Build Mode";
+    document.getElementById("taskText").innerText = "Build any framework. The page will try to identify whether it looks like Waterfall, Agile, Spiral or RAD.";
+    currentStages.forEach(stage => bank.appendChild(createStage(stage)));
+  }
+}
+
+function createStage(text) {
+  const div = document.createElement("div");
+  div.className = "stage";
+  div.draggable = true;
+  div.innerText = text;
+  div.dataset.stage = text;
+  div.id = "stage-" + Math.random().toString(36).slice(2, 9);
+  div.addEventListener("dragstart", dragStart);
+  div.addEventListener("click", stageClicked);
+  return div;
+}
+
+function dragStart(event) {
+  draggedId = event.target.id;
+  event.dataTransfer.setData("text/plain", draggedId);
+}
+
+function allowDrop(event) {
+  event.preventDefault();
+}
+
+function dropOnWorkspace(event) {
+  event.preventDefault();
+  const id = event.dataTransfer.getData("text/plain") || draggedId;
+  const el = document.getElementById(id);
+  if (!el || !el.classList.contains("stage")) return;
+
+  const workspace = document.getElementById("workspace");
+  const rect = workspace.getBoundingClientRect();
+
+  if (el.parentElement.id === "bank") {
+    workspace.appendChild(el);
+    el.classList.add("in-workspace");
+    el.style.position = "absolute";
+  }
+
+  el.style.left = (event.clientX - rect.left - el.offsetWidth / 2 + workspace.scrollLeft) + "px";
+  el.style.top = (event.clientY - rect.top - el.offsetHeight / 2 + workspace.scrollTop) + "px";
+  drawConnections();
+}
+
+function stageClicked(event) {
+  const stage = event.currentTarget;
+  if (!stage.classList.contains("in-workspace")) return;
+
+  if (!selectedStage) {
+    selectedStage = stage;
+    stage.classList.add("selected");
+    return;
+  }
+
+  if (selectedStage === stage) {
+    stage.classList.remove("selected");
+    selectedStage = null;
+    return;
+  }
+
+  const from = selectedStage.dataset.stage;
+  const to = stage.dataset.stage;
+
+  if (!connections.some(c => c[0] === from && c[1] === to)) {
+    connections.push([from, to]);
+  }
+
+  selectedStage.classList.remove("selected");
+  selectedStage = null;
+  drawConnections();
+}
+
+function clearConnections() {
+  connections = [];
+  selectedStage = null;
+  document.querySelectorAll(".stage").forEach(s => s.classList.remove("selected"));
+  drawConnections();
+}
+
+function getStageElement(stageName) {
+  return [...document.querySelectorAll("#workspace .stage")].find(el => el.dataset.stage === stageName);
+}
+
+function addStartLabel(stageName) {
+  const el = getStageElement(stageName);
+  const workspace = document.getElementById("workspace");
+  if (!el || !workspace) return;
+
+  const label = document.createElement("div");
+  label.className = "start-label";
+  label.innerText = "START";
+  workspace.appendChild(label);
+
+  const left = parseFloat(el.style.left || "0");
+  const top = parseFloat(el.style.top || "0");
+
+  label.style.left = (left - 8) + "px";
+  label.style.top = (top - 34) + "px";
+}
+
+function updateStartHighlight() {
+  document.querySelectorAll(".stage").forEach(el => el.classList.remove("connection-start"));
+  document.querySelectorAll(".start-label").forEach(el => el.remove());
+
+  let startName = null;
+
+  if (connections.length > 0) {
+    startName = connections[0][0];
+  } else {
+    const mode = document.getElementById("modeSelect").value;
+    if (mode === "example") {
+      const methodKey = document.getElementById("questionSelect").value;
+      startName = methods[methodKey].start;
+    }
+    // In Challenge Mode, do not reveal the correct start node.
+    // The START label should only appear after the player creates their first connection.
+  }
+
+  if (!startName) return;
+
+  const startEl = getStageElement(startName);
+  if (!startEl) return;
+
+  startEl.classList.add("connection-start");
+  addStartLabel(startName);
+}
+
+function drawConnections() {
+  updateStartHighlight();
+  const svg = document.getElementById("connectionsSvg");
+  const workspace = document.getElementById("workspace");
+
+  svg.innerHTML = `
+    <defs>
+      <marker id="arrow" markerWidth="14" markerHeight="14" refX="12" refY="6" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L12,6 L0,12 L3,6 z" fill="#90caf9"></path>
+      </marker>
+    </defs>
+  `;
+
+  const wRect = workspace.getBoundingClientRect();
+
+  connections.forEach((conn, index) => {
+    const fromEl = getStageElement(conn[0]);
+    const toEl = getStageElement(conn[1]);
+    if (!fromEl || !toEl) return;
+
+    const a = fromEl.getBoundingClientRect();
+    const b = toEl.getBoundingClientRect();
+
+    let x1 = a.left + a.width / 2 - wRect.left + workspace.scrollLeft;
+    let y1 = a.top + a.height / 2 - wRect.top + workspace.scrollTop;
+    let x2 = b.left + b.width / 2 - wRect.left + workspace.scrollLeft;
+    let y2 = b.top + b.height / 2 - wRect.top + workspace.scrollTop;
+
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance > 0) {
+      const fromOffset = 55;
+      const toOffset = 62;
+
+      x1 += (dx / distance) * fromOffset;
+      y1 += (dy / distance) * fromOffset;
+      x2 -= (dx / distance) * toOffset;
+      y2 -= (dy / distance) * toOffset;
+    }
+
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", x1);
+    line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2);
+    line.setAttribute("y2", y2);
+    line.setAttribute("class", "arrow-line");
+    line.setAttribute("marker-end", "url(#arrow)");
+    line.addEventListener("click", () => {
+      connections.splice(index, 1);
+      drawConnections();
+    });
+    svg.appendChild(line);
+  });
+}
+
+window.addEventListener("resize", drawConnections);
+document.addEventListener("scroll", drawConnections);
+
+function normaliseEdges(edges) {
+  return edges.map(e => e[0] + "->" + e[1]).sort();
+}
+
+function arraysEqual(a, b) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function getWorkspaceStages() {
+  return [...document.querySelectorAll("#workspace .stage")].map(el => el.dataset.stage);
+}
+
+function buildExample(methodKey) {
+  const method = methods[methodKey];
+  const workspace = document.getElementById("workspace");
+
+  const layouts = {
+    waterfall: [[60,220],[260,220],[500,220],[760,220],[1000,220]],
+    agile: [[420,80],[700,170],[640,360],[260,360],[200,170]],
+    spiral: [[350,200],[540,205],[760,110],[940,310],[650,440]],
+    rad: [[70,230],[350,120],[690,120],[690,360],[1010,230]]
+  };
+
+  const positions = layouts[methodKey];
+
+  method.stages.forEach((stage, index) => {
+    const el = createStage(stage);
+    workspace.appendChild(el);
+    el.classList.add("in-workspace", "example-stage");
+    if (methodKey === "spiral") el.classList.add("spiral-stage");
+    el.draggable = false;
+    el.style.position = "absolute";
+    el.style.left = positions[index][0] + "px";
+    el.style.top = positions[index][1] + "px";
+  });
+
+  connections = [...method.edges];
+  fillExampleDetails(method);
+  setTimeout(drawConnections, 50);
+}
+
+function fillExampleDetails(method) {
+  const details = document.getElementById("exampleDetails");
+  const title = document.getElementById("exampleDetailsTitle");
+  const advantages = document.getElementById("exampleAdvantages");
+  const disadvantages = document.getElementById("exampleDisadvantages");
+
+  if (!details || !title || !advantages || !disadvantages) return;
+
+  title.innerText = `${method.name}: advantages and disadvantages`;
+  advantages.innerHTML = "";
+  disadvantages.innerHTML = "";
+
+  method.advantages.forEach(point => {
+    const li = document.createElement("li");
+    li.innerText = point;
+    advantages.appendChild(li);
+  });
+
+  method.disadvantages.forEach(point => {
+    const li = document.createElement("li");
+    li.innerText = point;
+    disadvantages.appendChild(li);
+  });
+
+  details.style.display = "block";
+}
+
+function checkQuestionMode() {
+  const methodKey = document.getElementById("questionSelect").value;
+  const method = methods[methodKey];
+  const result = evaluateBuild(method);
+
+  let feedback = buildFeedback(result, method);
+
+  document.getElementById("feedback").innerHTML = feedback;
+}
+
+function evaluateBuild(method) {
+  const placed = getWorkspaceStages();
+
+  const missing = method.stages.filter(s => !placed.includes(s));
+  const extra = placed.filter(s => !method.stages.includes(s));
+
+  const correctEdges = normaliseEdges(method.edges);
+  const userEdges = normaliseEdges(connections.filter(c => method.stages.includes(c[0]) && method.stages.includes(c[1])));
+
+  const wrongEdges = userEdges.filter(e => !correctEdges.includes(e));
+  const missingEdges = correctEdges.filter(e => !userEdges.includes(e));
+  const reversedEdges = wrongEdges.filter(e => {
+    const parts = e.split("->");
+    return correctEdges.includes(parts[1] + "->" + parts[0]);
+  });
+
+  const correctStages = method.stages.filter(s => placed.includes(s)).length;
+  const correctEdgeCount = userEdges.filter(e => correctEdges.includes(e)).length;
+  const exact = missing.length === 0 && extra.length === 0 && arraysEqual(correctEdges, userEdges);
+
+  return {
+    exact,
+    missing,
+    extra,
+    wrongEdges,
+    reversedEdges,
+    missingEdges,
+    correctStages,
+    correctEdgeCount
+  };
+}
+
+function buildFeedback(result, method) {
+  if (result.exact) {
+    return `<span class="correct">✅ Correct. This is the ${method.name} model.</span><br>${method.description}`;
+  }
+
+  let feedback = `<span class="incorrect">Not quite yet.</span><ul>`;
+  if (result.missing.length > 0) feedback += `<li>Missing stages: ${result.missing.join(", ")}</li>`;
+  if (result.extra.length > 0) feedback += `<li>Extra stages: ${result.extra.join(", ")}</li>`;
+
+  if (result.reversedEdges.length > 0) feedback += `<li>Some arrows are pointing the wrong way: ${result.reversedEdges.join(", ")}</li>`;
+
+  const unexpected = result.wrongEdges.filter(e => !result.reversedEdges.includes(e));
+  if (unexpected.length > 0) feedback += `<li>Some connections are not expected: ${unexpected.join(", ")}</li>`;
+  if (result.missingEdges.length > 0) feedback += `<li>Missing connections: ${result.missingEdges.join(", ")}</li>`;
+
+  feedback += `</ul><p><b>Correct structure:</b> ${method.edges.map(e => e.join(" → ")).join(", ")}</p>`;
+  return feedback;
+}
+
+function scoreMethod(method) {
+  const placed = getWorkspaceStages();
+  let score = 0;
+  let reasons = [];
+
+  method.stages.forEach(stage => {
+    if (placed.includes(stage)) score += 2;
+  });
+
+  method.edges.forEach(edge => {
+    if (connections.some(c => c[0] === edge[0] && c[1] === edge[1])) score += 3;
+  });
+
+  if (method.type === "cycle") {
+    const hasCycleLikeEdge = connections.some(c => {
+      const fromIndex = method.stages.indexOf(c[0]);
+      const toIndex = method.stages.indexOf(c[1]);
+      return fromIndex > toIndex && fromIndex !== -1 && toIndex !== -1;
+    });
+    if (hasCycleLikeEdge) {
+      score += 2;
+      reasons.push("it includes a loop or repeated cycle");
+    }
+  } else {
+    const hasBackEdge = connections.some(c => {
+      const fromIndex = method.stages.indexOf(c[0]);
+      const toIndex = method.stages.indexOf(c[1]);
+      return fromIndex > toIndex && fromIndex !== -1 && toIndex !== -1;
+    });
+    if (!hasBackEdge) {
+      score += 2;
+      reasons.push("it is mostly linear");
+    }
+  }
+
+  if (placed.some(s => method.stages.includes(s))) {
+    reasons.push("it uses several stages from " + method.name);
+  }
+
+  return { method, score, reasons };
+}
+
+function checkFreeMode() {
+  const placed = getWorkspaceStages();
+
+  if (placed.length < 3) {
+    document.getElementById("feedback").innerHTML = `<span class="incorrect">Add at least three stages before checking.</span>`;
+    return;
+  }
+
+  const scores = Object.values(methods).map(scoreMethod).sort((a, b) => b.score - a.score);
+  const best = scores[0];
+
+  if (best.score < 6) {
+    document.getElementById("feedback").innerHTML = `<span class="incorrect">This does not strongly match one of the stored models yet.</span><br>Try adding more correct stages and connections.`;
+    return;
+  }
+
+  document.getElementById("feedback").innerHTML = `
+    <span class="correct">This looks most like ${best.method.name}.</span>
+    <p><b>Why:</b> ${best.reasons.join(", ")}.</p>
+    <p>${best.method.description}</p>
+  `;
+}
+
+function checkAnswer() {
+  const mode = document.getElementById("modeSelect").value;
+  if (mode === "question") {
+    checkQuestionMode();
+  } else if (mode === "free") {
+    checkFreeMode();
+  } else if (mode === "example") {
+    const methodKey = document.getElementById("questionSelect").value;
+    const method = methods[methodKey];
+    document.getElementById("feedback").innerHTML = `<span class="correct">This is the completed ${method.name} example.</span><br>${method.description}`;
+  } else if (mode === "challenge") {
+    submitBuildChallenge();
+  }
+}
+
+/* ================= CHALLENGE MODE ================= */
+
+function startChallenge() {
+  stopTimer();
+  selectedStage = null;
+  connections = [];
+  document.getElementById("workspace").querySelectorAll(".stage, .start-label").forEach(el => el.remove());
+  document.getElementById("bank").innerHTML = "";
+  document.getElementById("factsStage").style.display = "none";
+  document.getElementById("exampleDetails").style.display = "none";
+  clearFactBoxes();
+
+  const difficulty = document.getElementById("difficultySelect").value;
+  const methodKeys = Object.keys(methods);
+  const methodKey = methodKeys[Math.floor(Math.random() * methodKeys.length)];
+  const method = methods[methodKey];
+
+  currentChallenge = {
+    difficulty,
+    methodKey,
+    phase: "build",
+    remainingTime: difficulty === "hard" ? 75 : 120,
+    startedAt: Date.now()
+  };
+
+  document.getElementById("statsPanel").style.display = "grid";
+  document.getElementById("bankTitle").innerText = "Challenge Stage Bank";
+  document.getElementById("bankHelp").innerText = difficulty === "hard"
+    ? "Drag only the relevant stages into the workspace. Ignore the irrelevant nodes."
+    : "Drag the relevant stages into the workspace.";
+  document.getElementById("taskTitle").innerText = `${difficulty === "hard" ? "Hard" : "Normal"} Challenge: Build ${method.name}`;
+  document.getElementById("taskText").innerText = "Stage 1: build the model and connect it correctly. Stage 2 will ask you to sort advantages and disadvantages.";
+  document.getElementById("feedback").innerHTML = "Build the model, then click Submit build.";
+
+  let stageOptions = [...method.stages];
+
+  if (difficulty === "hard") {
+    const distractorCount = Math.min(2 + stats.challengesCompleted, 6);
+    stageOptions = stageOptions.concat(shuffle(irrelevantStages).slice(0, distractorCount));
+  }
+
+  shuffle(stageOptions).forEach(stage => document.getElementById("bank").appendChild(createStage(stage)));
+
+  drawConnections();
+  startTimer();
+  updateStatsPanel();
+}
+
+function startTimer() {
+  stopTimer();
+
+  timerInterval = setInterval(() => {
+    if (!currentChallenge) return;
+    currentChallenge.remainingTime--;
+    updateStatsPanel();
+
+    if (currentChallenge.remainingTime <= 0) {
+      currentChallenge.remainingTime = 0;
+      updateStatsPanel();
+      stopTimer();
+      document.getElementById("feedback").innerHTML = `<span class="incorrect">Time is up. Start a new challenge to try again.</span>`;
+    }
+  }, 1000);
+
+  challengeSecondTicker = setInterval(() => {
+    if (!currentChallenge) return;
+    stats.totalChallengeSeconds++;
+    saveStats();
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  if (challengeSecondTicker) clearInterval(challengeSecondTicker);
+  timerInterval = null;
+  challengeSecondTicker = null;
+}
+
+function addScore(points) {
+  stats.score = Math.max(0, stats.score + points);
+  saveStats();
+}
+
+function addTime(seconds) {
+  if (!currentChallenge) return;
+  currentChallenge.remainingTime = Math.max(0, currentChallenge.remainingTime + seconds);
+  updateStatsPanel();
+}
+
+function registerAttempt(correct) {
+  stats.totalAttempts++;
+  if (correct) stats.correctAttempts++;
+  saveStats();
+}
+
+function challengeRewards() {
+  return currentChallenge.difficulty === "hard"
+    ? { stagePoints: 6, edgePoints: 8, timePerStage: 2, timePerEdge: 2, wrongScore: -20, wrongTime: -12, factPoints: 7, factTime: 2 }
+    : { stagePoints: 5, edgePoints: 6, timePerStage: 3, timePerEdge: 3, wrongScore: -10, wrongTime: -8, factPoints: 6, factTime: 3 };
+}
+
+function submitBuildChallenge() {
+  if (!currentChallenge || currentChallenge.remainingTime <= 0) {
+    document.getElementById("feedback").innerHTML = `<span class="incorrect">Start a challenge first.</span>`;
+    return;
+  }
+
+  if (currentChallenge.phase !== "build") {
+    document.getElementById("feedback").innerHTML = `<span class="incorrect">You are already on Stage 2. Sort the positives and negatives below.</span>`;
+    return;
+  }
+
+  const method = methods[currentChallenge.methodKey];
+  const result = evaluateBuild(method);
+  const rewards = challengeRewards();
+
+  if (result.exact) {
+    registerAttempt(true);
+    const points = (result.correctStages * rewards.stagePoints) + (result.correctEdgeCount * rewards.edgePoints);
+    const seconds = (result.correctStages * rewards.timePerStage) + (result.correctEdgeCount * rewards.timePerEdge);
+    addScore(points);
+    addTime(seconds);
+    currentChallenge.phase = "facts";
+    document.getElementById("feedback").innerHTML = `<span class="correct">Stage 1 complete.</span> +${points} score, +${seconds}s. Now sort the advantages and disadvantages.`;
+    startFactStage();
+    setTimeout(() => {
+      document.getElementById("factsStage").scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 150);
+  } else {
+    registerAttempt(false);
+    addScore(rewards.wrongScore);
+    addTime(rewards.wrongTime);
+    document.getElementById("feedback").innerHTML = buildFeedback(result, method) + `<p><b>Penalty:</b> ${rewards.wrongScore} score, ${rewards.wrongTime}s.</p>`;
+  }
+}
+
+function clearFactBoxes() {
+  ["factBank", "positiveBox", "negativeBox", "binBox"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = "";
+  });
+}
+
+function startFactStage() {
+  const method = methods[currentChallenge.methodKey];
+  const difficulty = currentChallenge.difficulty;
+
+  document.getElementById("factsStage").style.display = "block";
+  document.getElementById("binZoneWrapper").style.display = difficulty === "hard" ? "block" : "none";
+  document.getElementById("factsInstruction").innerText = difficulty === "hard"
+    ? "Drag advantages, disadvantages and irrelevant points into the correct boxes."
+    : "Drag each point into either Advantages or Disadvantages.";
+
+  clearFactBoxes();
+
+  let facts = [
+    ...method.advantages.map(text => ({ text, type: "positive" })),
+    ...method.disadvantages.map(text => ({ text, type: "negative" }))
+  ];
+
+  if (difficulty === "hard") {
+    const extraCount = Math.min(2 + stats.challengesCompleted, 6);
+    facts = facts.concat(shuffle(irrelevantFacts).slice(0, extraCount).map(text => ({ text, type: "bin" })));
+  }
+
+  shuffle(facts).forEach(fact => {
+    const div = document.createElement("div");
+    div.className = "fact";
+    div.draggable = true;
+    div.innerText = fact.text;
+    div.dataset.type = fact.type;
+    div.id = "fact-" + Math.random().toString(36).slice(2, 9);
+    div.addEventListener("dragstart", factDragStart);
+    document.getElementById("factBank").appendChild(div);
+  });
+}
+
+function factDragStart(event) {
+  event.dataTransfer.setData("text/plain", event.target.id);
+}
+
+function dropFact(event) {
+  event.preventDefault();
+  const id = event.dataTransfer.getData("text/plain");
+  const el = document.getElementById(id);
+  if (!el || !el.classList.contains("fact")) return;
+
+  const zone = event.currentTarget.dataset.zone;
+  const box = zone === "positive" ? document.getElementById("positiveBox")
+    : zone === "negative" ? document.getElementById("negativeBox")
+    : document.getElementById("binBox");
+
+  box.appendChild(el);
+}
+
+function submitFacts() {
+  if (!currentChallenge || currentChallenge.phase !== "facts") {
+    document.getElementById("feedback").innerHTML = `<span class="incorrect">Complete the build stage first.</span>`;
+    return;
+  }
+
+  const rewards = challengeRewards();
+  const facts = [...document.querySelectorAll(".fact")];
+
+  let correct = 0;
+  let total = facts.length;
+  let wrongItems = [];
+
+  facts.forEach(fact => {
+    const parentId = fact.parentElement.id;
+    const placedType = parentId === "positiveBox" ? "positive" :
+      parentId === "negativeBox" ? "negative" :
+      parentId === "binBox" ? "bin" : "unplaced";
+
+    fact.classList.remove("fact-correct", "fact-wrong");
+
+    if (placedType === fact.dataset.type) {
+      correct++;
+      fact.classList.add("fact-correct");
+    } else {
+      fact.classList.add("fact-wrong");
+      wrongItems.push(fact.innerText);
+    }
+  });
+
+  if (correct === total) {
+    registerAttempt(true);
+    const points = correct * rewards.factPoints;
+    const seconds = correct * rewards.factTime;
+    addScore(points);
+    addTime(seconds);
+    stats.challengesCompleted++;
+    saveStats();
+    currentChallenge.phase = "complete";
+    document.getElementById("feedback").innerHTML = `<span class="correct">Challenge complete.</span> +${points} score, +${seconds}s. Next round starting...`;
+    setTimeout(() => {
+      if (document.getElementById("modeSelect").value === "challenge") {
+        startChallenge();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }, 1800);
+  } else {
+    registerAttempt(false);
+    addScore(rewards.wrongScore);
+    addTime(rewards.wrongTime);
+    document.getElementById("feedback").innerHTML = `<span class="incorrect">Some points are in the wrong place.</span><br>Correct: ${correct}/${total}.<br><b>Penalty:</b> ${rewards.wrongScore} score, ${rewards.wrongTime}s.`;
+  }
+}
+
+/* ================= EXPORT ================= */
+
+function exportScoreSheet() {
+  const name = prompt("Enter your name for the score sheet:");
+  if (!name) return;
+
+  const acc = stats.totalAttempts === 0 ? 0 : Math.round((stats.correctAttempts / stats.totalAttempts) * 100);
+  const exported = new Date().toLocaleString();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1400;
+  canvas.height = 900;
+  const ctx = canvas.getContext("2d");
+
+  // Background
+  const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  gradient.addColorStop(0, "#0f172a");
+  gradient.addColorStop(1, "#111827");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Card
+  roundRect(ctx, 80, 70, 1240, 760, 36, "#1f2937");
+  roundRect(ctx, 80, 70, 1240, 760, 36, null, "#38bdf8", 4);
+
+  // Header
+  ctx.fillStyle = "#e5e7eb";
+  ctx.font = "bold 52px Arial";
+  ctx.fillText("OCR H446 Flow Builder", 130, 155);
+
+  ctx.fillStyle = "#93c5fd";
+  ctx.font = "bold 34px Arial";
+  ctx.fillText("Challenge Score Sheet", 130, 205);
+
+  // Name and export date
+  ctx.fillStyle = "#f9fafb";
+  ctx.font = "bold 42px Arial";
+  ctx.fillText(name, 130, 290);
+
+  ctx.fillStyle = "#9ca3af";
+  ctx.font = "24px Arial";
+  ctx.fillText("Exported: " + exported, 130, 330);
+  ctx.fillText("Stats persist for a 24-hour window on this browser.", 130, 365);
+
+  // Main stat tiles
+  drawStatTile(ctx, 130, 420, 350, 150, "Score", String(stats.score), "#22c55e");
+  drawStatTile(ctx, 525, 420, 350, 150, "Accuracy", acc + "%", "#f59e0b");
+  drawStatTile(ctx, 920, 420, 350, 150, "Challenges", String(stats.challengesCompleted), "#a78bfa");
+
+  // Secondary stat tiles
+  drawStatTile(ctx, 130, 610, 350, 140, "Correct attempts", String(stats.correctAttempts), "#38bdf8");
+  drawStatTile(ctx, 525, 610, 350, 140, "Total attempts", String(stats.totalAttempts), "#38bdf8");
+  drawStatTile(ctx, 920, 610, 350, 140, "Challenge time", formatTime(stats.totalChallengeSeconds), "#38bdf8");
+
+  // Footer
+  ctx.fillStyle = "#9ca3af";
+  ctx.font = "22px Arial";
+  ctx.fillText("Total page time: " + formatTime(stats.totalPageSeconds), 130, 805);
+  ctx.fillText("Designed for easy pasting into PowerPoint", 820, 805);
+
+  const url = canvas.toDataURL("image/png");
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${name.replace(/[^a-z0-9]/gi, "_")}_flow_builder_score.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function drawStatTile(ctx, x, y, w, h, label, value, accent) {
+  roundRect(ctx, x, y, w, h, 24, "#111827", accent, 3);
+  ctx.fillStyle = "#9ca3af";
+  ctx.font = "bold 24px Arial";
+  ctx.fillText(label, x + 28, y + 45);
+
+  ctx.fillStyle = accent;
+  ctx.font = "bold 54px Arial";
+  ctx.fillText(value, x + 28, y + 112);
+}
+
+function roundRect(ctx, x, y, w, h, r, fill, stroke, lineWidth) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth || 2;
+    ctx.stroke();
+  }
+}
+
+resetBoard();
+updateStatsPanel();
+</script>
+
+</body>
+</html>

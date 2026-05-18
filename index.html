@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta charset="UTF-8">
+<title>OCR H446 Revision</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+
+
+<body>
+
+<div class="tab">
+<button onclick="openTab(event,'waterfall')" class="active">Waterfall</button>
+<button onclick="openTab(event,'agile')">Agile</button>
+<button onclick="openTab(event,'xp')">XP</button>
+<button onclick="openTab(event,'spiral')">Spiral</button>
+<button onclick="openTab(event,'rad')">RAD</button>
+<button onclick="openTab(event,'quiz')">Quiz</button>
+<button onclick="location.href='flow_builder.html'">Flow Builder</button>
+</div>
+
+<hr>
+
+<main>
+
+<!-- ================= WATERFALL ================= -->
+<section id="waterfall" class="section activeSection">
+
+<h2>Waterfall</h2>
+
+<div class="card">
+<p><b>Waterfall is a linear sequential development model</b> where each stage must be completed fully before moving to the next.</p>
+
+<ul>
+<li>Strict order: Analysis → Design → Implementation → Testing → Maintenance</li>
+<li>Uses feasibility testing (TELOS: Technical, Economic, Legal, Operational, Scheduling)</li>
+<li>Each phase must be signed off before the next begins</li>
+<li>No iteration backwards without major cost</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Advantages</h3>
+<ul>
+<li>Clear structure makes it easy to manage (1)</li>
+<li>Strong documentation at every stage (1)</li>
+<li>Well suited for large teams with defined roles (1)</li>
+</ul>
+
+<h3>Disadvantages</h3>
+<ul>
+<li>Very inflexible to requirement changes (1)</li>
+<li>Changes require revisiting earlier stages (1)</li>
+<li>Time and cost can increase significantly (1)</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Real Uses</h3>
+<ul>
+<li>Operating systems</li>
+<li>Government systems with fixed requirements</li>
+<li>Safety-critical systems (aircraft software)</li>
+</ul>
+</div>
+
+</section>
+
+<!-- ================= AGILE ================= -->
+<section id="agile" class="section">
+
+<h2>Agile</h2>
+
+<div class="card">
+<p><b>Agile is an iterative development methodology</b> that focuses on flexibility and continuous improvement.</p>
+
+<ul>
+<li>Work is broken into small iterations</li>
+<li>Working prototypes are produced frequently</li>
+<li>User feedback is gathered continuously</li>
+<li>Different parts of the project can be at different stages simultaneously</li>
+<li>Focus is on working software over documentation</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Advantages</h3>
+<ul>
+<li>Highly flexible to changing requirements (1)</li>
+<li>Frequent feedback improves usability (1)</li>
+<li>Working software is delivered quickly (1)</li>
+</ul>
+
+<h3>Disadvantages</h3>
+<ul>
+<li>Poor documentation (1)</li>
+<li>Requires constant communication (1)</li>
+<li>Difficult to manage large teams (1)</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Real Uses</h3>
+<ul>
+<li>Spotify and Netflix updates</li>
+<li>Mobile apps</li>
+<li>Startups with evolving requirements</li>
+</ul>
+</div>
+
+</section>
+
+<!-- ================= XP ================= -->
+<section id="xp" class="section">
+
+<h2>Extreme Programming (XP)</h2>
+
+<div class="card">
+<p>XP is an Agile method focused on producing <b>very high quality code</b> through close collaboration.</p>
+
+<ul>
+<li>Pair programming (two developers per task)</li>
+<li>User stories define requirements</li>
+<li>Continuous testing throughout development</li>
+<li>Short development cycles</li>
+<li>Regular releases of working software</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Advantages</h3>
+<ul>
+<li>Very high code quality (1)</li>
+<li>Errors are caught early (1)</li>
+<li>Continuous improvement of code (1)</li>
+</ul>
+
+<h3>Disadvantages</h3>
+<ul>
+<li>Expensive due to two programmers (1)</li>
+<li>Requires strong teamwork (1)</li>
+<li>User must be constantly available (1)</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Real Uses</h3>
+<ul>
+<li>Financial systems</li>
+<li>Critical systems requiring reliability</li>
+</ul>
+</div>
+
+</section>
+
+<!-- ================= SPIRAL ================= -->
+<section id="spiral" class="section">
+
+<h2>Spiral</h2>
+
+<div class="card">
+<p><b>Spiral is a risk-driven iterative model</b> designed for large, high-risk projects.</p>
+
+<ul>
+<li>Each loop represents one phase of development</li>
+<li>Identify objectives → Analyse risks → Develop → Evaluate</li>
+<li>Risk is assessed before progressing</li>
+<li>Project can be stopped if risk is too high</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Advantages</h3>
+<ul>
+<li>Risk is identified early (1)</li>
+<li>Continuous evaluation improves quality (1)</li>
+<li>Flexible to change (1)</li>
+</ul>
+
+<h3>Disadvantages</h3>
+<ul>
+<li>Very expensive due to risk analysis (1)</li>
+<li>Complex to manage (1)</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Real Uses</h3>
+<ul>
+<li>Aerospace systems</li>
+<li>Military software</li>
+<li>Large enterprise projects</li>
+</ul>
+</div>
+
+</section>
+
+<!-- ================= RAD ================= -->
+<section id="rad" class="section">
+
+<h2>Rapid Application Development (RAD)</h2>
+
+<div class="card">
+<p><b>RAD is an iterative methodology</b> focused on fast development using prototypes.</p>
+
+<ul>
+<li>Rapid creation of prototypes</li>
+<li>Users test prototypes early</li>
+<li>Feedback used to improve system</li>
+<li>Iterations continue until final product</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Advantages</h3>
+<ul>
+<li>Fast development time (1)</li>
+<li>High usability due to feedback (1)</li>
+<li>Flexible requirements (1)</li>
+</ul>
+
+<h3>Disadvantages</h3>
+<ul>
+<li>Poor documentation (1)</li>
+<li>May produce inefficient code (1)</li>
+<li>Quality can suffer if rushed (1)</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Real Uses</h3>
+<ul>
+<li>Web applications</li>
+<li>Startup MVPs</li>
+<li>Business tools</li>
+</ul>
+</div>
+
+</section>
+
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" class="section">
+
+<h2>Methodologies Quiz</h2>
+
+<div class="card">
+<p>This mixed quiz covers Waterfall, Agile, XP, Spiral and RAD. Use the written mark schemes as self-assessment checklists, just like OCR-style mark points.</p>
+</div>
+
+<div class="card quiz-card">
+<h3>Waterfall MCQs</h3>
+
+<p>1. Waterfall is best described as: (1 mark)</p>
+<form>
+<label><input type="radio" name="wf1" value="1"> A linear sequential model</label><br>
+<label><input type="radio" name="wf1" value="0"> A risk-driven iterative model</label><br>
+<label><input type="radio" name="wf1" value="0"> A rapid prototyping model</label><br>
+<label><input type="radio" name="wf1" value="0"> A coding-only model</label><br>
+</form>
+<button onclick="markMCQ('wf1','wfOut')">Check</button>
+<div id="wfOut" class="feedback"></div>
+
+<p>2. Waterfall is most suitable when: (1 mark)</p>
+<form>
+<label><input type="radio" name="wf2" value="1"> Requirements are stable and well understood</label><br>
+<label><input type="radio" name="wf2" value="0"> Requirements change every week</label><br>
+<label><input type="radio" name="wf2" value="0"> Users need frequent prototypes</label><br>
+<label><input type="radio" name="wf2" value="0"> Risk analysis is the main focus</label><br>
+</form>
+<button onclick="markMCQ('wf2','wfOut2')">Check</button>
+<div id="wfOut2" class="feedback"></div>
+
+<p>3. Which stage usually comes after Design in Waterfall? (1 mark)</p>
+<form>
+<label><input type="radio" name="wf3" value="1"> Implementation</label><br>
+<label><input type="radio" name="wf3" value="0"> Maintenance</label><br>
+<label><input type="radio" name="wf3" value="0"> Evaluation</label><br>
+<label><input type="radio" name="wf3" value="0"> User story writing</label><br>
+</form>
+<button onclick="markMCQ('wf3','wfOut3')">Check</button>
+<div id="wfOut3" class="feedback"></div>
+
+<h3>Waterfall written question [4 marks]</h3>
+<p>Explain two disadvantages of using the Waterfall model for a project where the requirements may change.</p>
+<div contenteditable="true" class="answerBox" id="wfAns"></div>
+<button onclick="showMS('wfMS','wfAns')">Show mark scheme</button>
+
+<div id="wfMS" class="markScheme" style="display:none;">
+<label><input type="checkbox"> Hard to adapt to changing requirements (1)</label><br>
+<label><input type="checkbox"> Earlier stages may need repeating (1)</label><br>
+<label><input type="checkbox"> Revisiting stages increases cost (1)</label><br>
+<label><input type="checkbox"> Revisiting stages increases development time (1)</label><br>
+<label><input type="checkbox"> Client may not see working software until late in development (1)</label><br>
+<label><input type="checkbox"> Errors or misunderstandings may be discovered late (1)</label><br>
+<label><input type="checkbox"> Heavy documentation can slow development (1)</label>
+</div>
+</div>
+
+<div class="card quiz-card">
+<h3>Agile MCQs</h3>
+
+<p>4. Agile is best described as: (1 mark)</p>
+<form>
+<label><input type="radio" name="ag1" value="1"> Iterative and flexible</label><br>
+<label><input type="radio" name="ag1" value="0"> Linear and fixed</label><br>
+<label><input type="radio" name="ag1" value="0"> Documentation-only</label><br>
+<label><input type="radio" name="ag1" value="0"> Risk-analysis-only</label><br>
+</form>
+<button onclick="markMCQ('ag1','agOut')">Check</button>
+<div id="agOut" class="feedback"></div>
+
+<p>5. Agile focuses more on: (1 mark)</p>
+<form>
+<label><input type="radio" name="ag2" value="1"> Working software and feedback</label><br>
+<label><input type="radio" name="ag2" value="0"> Completing every stage once only</label><br>
+<label><input type="radio" name="ag2" value="0"> Avoiding user involvement</label><br>
+<label><input type="radio" name="ag2" value="0"> Producing no releases until the end</label><br>
+</form>
+<button onclick="markMCQ('ag2','agOut2')">Check</button>
+<div id="agOut2" class="feedback"></div>
+
+<h3>Agile written question [4 marks]</h3>
+<p>Explain why Agile is suitable for projects with changing requirements.</p>
+<div contenteditable="true" class="answerBox" id="agAns"></div>
+<button onclick="showMS('agMS','agAns')">Show mark scheme</button>
+
+<div id="agMS" class="markScheme" style="display:none;">
+<label><input type="checkbox"> Requirements can change during development (1)</label><br>
+<label><input type="checkbox"> Iterations allow changes to be added (1)</label><br>
+<label><input type="checkbox"> Continuous feedback improves usability (1)</label><br>
+<label><input type="checkbox"> Working versions are released frequently (1)</label><br>
+<label><input type="checkbox"> Problems can be identified earlier (1)</label><br>
+<label><input type="checkbox"> Developers can respond quickly to client needs (1)</label><br>
+<label><input type="checkbox"> Different project parts can be at different stages (1)</label>
+</div>
+</div>
+
+<div class="card quiz-card">
+<h3>XP MCQs</h3>
+
+<p>6. XP commonly uses: (1 mark)</p>
+<form>
+<label><input type="radio" name="xp1" value="1"> Pair programming</label><br>
+<label><input type="radio" name="xp1" value="0"> No testing until the end</label><br>
+<label><input type="radio" name="xp1" value="0"> Fixed sequential phases only</label><br>
+<label><input type="radio" name="xp1" value="0"> No user involvement</label><br>
+</form>
+<button onclick="markMCQ('xp1','xpOut')">Check</button>
+<div id="xpOut" class="feedback"></div>
+
+<p>7. A key aim of XP is to improve: (1 mark)</p>
+<form>
+<label><input type="radio" name="xp2" value="1"> Code quality</label><br>
+<label><input type="radio" name="xp2" value="0"> Documentation quantity only</label><br>
+<label><input type="radio" name="xp2" value="0"> Risk modelling diagrams</label><br>
+<label><input type="radio" name="xp2" value="0"> Long release cycles</label><br>
+</form>
+<button onclick="markMCQ('xp2','xpOut2')">Check</button>
+<div id="xpOut2" class="feedback"></div>
+
+<h3>XP written question [3 marks]</h3>
+<p>Explain why XP can produce high quality software.</p>
+<div contenteditable="true" class="answerBox" id="xpAns"></div>
+<button onclick="showMS('xpMS','xpAns')">Show mark scheme</button>
+
+<div id="xpMS" class="markScheme" style="display:none;">
+<label><input type="checkbox"> Pair programming means code is constantly checked (1)</label><br>
+<label><input type="checkbox"> Errors are found earlier (1)</label><br>
+<label><input type="checkbox"> Continuous testing improves reliability (1)</label><br>
+<label><input type="checkbox"> Frequent refactoring improves code quality (1)</label><br>
+<label><input type="checkbox"> User feedback helps improve the software (1)</label>
+</div>
+</div>
+
+<div class="card quiz-card">
+<h3>Spiral MCQs</h3>
+
+<p>8. The main focus of Spiral is: (1 mark)</p>
+<form>
+<label><input type="radio" name="sp1" value="1"> Risk management</label><br>
+<label><input type="radio" name="sp1" value="0"> Producing no prototypes</label><br>
+<label><input type="radio" name="sp1" value="0"> Avoiding evaluation</label><br>
+<label><input type="radio" name="sp1" value="0"> Removing all planning</label><br>
+</form>
+<button onclick="markMCQ('sp1','spOut')">Check</button>
+<div id="spOut" class="feedback"></div>
+
+<p>9. In Spiral, each loop usually involves: (1 mark)</p>
+<form>
+<label><input type="radio" name="sp2" value="1"> Planning, risk analysis, development and evaluation</label><br>
+<label><input type="radio" name="sp2" value="0"> Only coding</label><br>
+<label><input type="radio" name="sp2" value="0"> Only documentation</label><br>
+<label><input type="radio" name="sp2" value="0"> Only maintenance</label><br>
+</form>
+<button onclick="markMCQ('sp2','spOut2')">Check</button>
+<div id="spOut2" class="feedback"></div>
+
+<h3>Spiral written question [4 marks]</h3>
+<p>Explain why the Spiral model is suitable for high-risk projects.</p>
+<div contenteditable="true" class="answerBox" id="spAns"></div>
+<button onclick="showMS('spMS','spAns')">Show mark scheme</button>
+
+<div id="spMS" class="markScheme" style="display:none;">
+<label><input type="checkbox"> Risks are identified early (1)</label><br>
+<label><input type="checkbox"> Risks are analysed every cycle (1)</label><br>
+<label><input type="checkbox"> Problems can be corrected before progressing (1)</label><br>
+<label><input type="checkbox"> Expensive failures can be avoided (1)</label><br>
+<label><input type="checkbox"> Project can stop if risks are too high (1)</label><br>
+<label><input type="checkbox"> Continuous evaluation improves reliability (1)</label><br>
+<label><input type="checkbox"> Prototypes can be used to explore risky areas (1)</label>
+</div>
+</div>
+
+<div class="card quiz-card">
+<h3>RAD MCQs</h3>
+
+<p>10. RAD mainly uses: (1 mark)</p>
+<form>
+<label><input type="radio" name="rad1" value="1"> Prototypes</label><br>
+<label><input type="radio" name="rad1" value="0"> Strict sequential stages</label><br>
+<label><input type="radio" name="rad1" value="0"> Pair programming only</label><br>
+<label><input type="radio" name="rad1" value="0"> No user testing</label><br>
+</form>
+<button onclick="markMCQ('rad1','radOut')">Check</button>
+<div id="radOut" class="feedback"></div>
+
+<p>11. RAD is often useful when: (1 mark)</p>
+<form>
+<label><input type="radio" name="rad2" value="1"> A system needs to be produced quickly</label><br>
+<label><input type="radio" name="rad2" value="0"> No feedback is allowed</label><br>
+<label><input type="radio" name="rad2" value="0"> Requirements must never change</label><br>
+<label><input type="radio" name="rad2" value="0"> The project is only about risk analysis</label><br>
+</form>
+<button onclick="markMCQ('rad2','radOut2')">Check</button>
+<div id="radOut2" class="feedback"></div>
+
+<h3>RAD written question [3 marks]</h3>
+<p>Explain why RAD can produce highly usable systems.</p>
+<div contenteditable="true" class="answerBox" id="radAns"></div>
+<button onclick="showMS('radMS','radAns')">Show mark scheme</button>
+
+<div id="radMS" class="markScheme" style="display:none;">
+<label><input type="checkbox"> Users test prototypes early (1)</label><br>
+<label><input type="checkbox"> Feedback is used to improve the system (1)</label><br>
+<label><input type="checkbox"> Iterations refine the interface and features (1)</label><br>
+<label><input type="checkbox"> Final system is more likely to meet user needs (1)</label><br>
+<label><input type="checkbox"> Usability problems can be identified early (1)</label>
+</div>
+</div>
+
+
+<div class="card quiz-card scenario-question">
+    <h3>Higher mark exam-style question [9 marks]</h3>
+    
+    <p><b>Scenario:</b> A company is developing software for a hospital appointment booking system. The system must allow patients to book, cancel and change appointments online. It will also connect to existing hospital databases. The hospital has strict legal requirements for data protection and reliability, but doctors and reception staff are still unsure exactly what features they want in the user interface.</p>
+    
+    <p><b>Question:</b> Discuss whether the Waterfall model or Agile methodology would be more suitable for this project. Justify your answer. [9 marks]</p>
+    
+    <div contenteditable="true" class="answerBox" id="scenarioAns"></div>
+    <button onclick="showMS('scenarioMS','scenarioAns')">Show mark scheme</button>
+    
+    <div id="scenarioMS" class="markScheme" style="display:none;">
+    
+    <p><b>Waterfall could be suitable because:</b></p>
+    <label><input type="checkbox"> Hospital systems need reliability and careful planning. (1)</label><br>
+    <label><input type="checkbox"> Legal/data protection requirements must be documented. (1)</label><br>
+    <label><input type="checkbox"> Database integration may need detailed design before implementation. (1)</label><br>
+    <label><input type="checkbox"> Sign-off at each stage could help with accountability. (1)</label><br>
+    
+    <p><b>Agile could be suitable because:</b></p>
+    <label><input type="checkbox"> Staff are unsure about the interface requirements. (1)</label><br>
+    <label><input type="checkbox"> Regular feedback from doctors/receptionists would improve usability. (1)</label><br>
+    <label><input type="checkbox"> Iterations allow changes to features like booking/cancelling appointments. (1)</label><br>
+    <label><input type="checkbox"> Working prototypes could reveal problems early. (1)</label><br>
+    
+    <p><b>Comparison / judgement points:</b></p>
+    <label><input type="checkbox"> Waterfall is stronger for fixed legal, safety or database requirements, but weaker where user interface requirements are uncertain. (1)</label><br>
+    <label><input type="checkbox"> Agile is stronger for changing user requirements and usability, but may need extra documentation/control for legal and reliability requirements. (1)</label><br>
+    <label><input type="checkbox"> A justified final recommendation is given, linked to the scenario. For example, Agile with strong documentation, or a hybrid approach using Waterfall-style planning for legal/database parts and Agile for the user interface. (1)</label><br>
+    
+    <p><b>Level guidance:</b></p>
+    <ul>
+    <li><b>7–9 marks:</b> Clear comparison of Waterfall and Agile, strong links to the hospital scenario, and a justified final recommendation.</li>
+    <li><b>4–6 marks:</b> Some relevant explanation of both methodologies, with some scenario links, but limited comparison or judgement.</li>
+    <li><b>1–3 marks:</b> Basic points about Waterfall and/or Agile, mostly descriptive with little application to the scenario.</li>
+    </ul>
+    
+    </div>
+    </div>
+
+</section>
+
+</main>
+
+<script>
+function openTab(evt,id){
+ document.querySelectorAll('.section').forEach(s=>s.classList.remove('activeSection'));
+ document.querySelectorAll('.tab button').forEach(b=>b.classList.remove('active'));
+ document.getElementById(id).classList.add('activeSection');
+ evt.currentTarget.classList.add('active');
+}
+
+function toggle(id){
+ let el=document.getElementById(id);
+ el.style.display=el.style.display==="none"?"block":"none";
+}
+
+function markMCQ(name,out){
+ let val=document.querySelector(`input[name="${name}"]:checked`);
+ if(!val){document.getElementById(out).innerText="Select";return;}
+ document.getElementById(out).innerText =
+ val.value==="1"?"✅ Correct":"❌ Incorrect";
+}
+
+function showMS(id,ans){
+ if(document.getElementById(ans).innerText.length<5){
+  alert("Write more");
+  return;
+ }
+ document.getElementById(id).style.display="block";
+}
+</script>
+
+</body>
+</html>
